@@ -25,7 +25,7 @@ const Map = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[520px] flex items-center justify-center bg-slate-50">
+      <div className="h-[380px] sm:h-[460px] lg:h-[540px] flex items-center justify-center bg-slate-50">
         <p className="text-sm text-slate-400">Memuat modul peta...</p>
       </div>
     ),
@@ -208,7 +208,7 @@ export default function MapPage() {
       />
 
       {/* Stats Row */}
-      <div className="grid grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
         <Card>
           <CardContent className="p-4 flex items-center gap-3">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-100">
@@ -455,19 +455,19 @@ function PageHeader({
   onOpenSimulate: () => void
 }) {
   return (
-    <div className="mb-6 flex items-start justify-between">
+    <div className="mb-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Peta Monitoring</h1>
-        <p className="text-slate-500 mt-1 text-sm">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Peta Monitoring</h1>
+        <p className="text-slate-500 mt-0.5 text-xs sm:text-sm">
           Real-time tracking · Update: {lastUpdate.toLocaleTimeString('id-ID')}
         </p>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
         <Button
           variant="outline"
           size="sm"
           onClick={onOpenSimulate}
-          className="gap-2 text-blue-600 border-blue-200 hover:bg-blue-50"
+          className="gap-2 text-blue-600 border-blue-200 hover:bg-blue-50 flex-1 sm:flex-initial"
         >
           <PlusCircle className="h-3.5 w-3.5" />
           Kirim Data Uji Coba
@@ -477,7 +477,7 @@ function PageHeader({
           size="sm"
           onClick={onRefresh}
           disabled={refreshing}
-          className="gap-2"
+          className="gap-2 flex-1 sm:flex-initial"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
           Refresh

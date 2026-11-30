@@ -536,20 +536,20 @@ function PageHeader({
   loading: boolean
 }) {
   return (
-    <div className="mb-6 flex items-start justify-between">
+    <div className="mb-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Perangkat</h1>
-        <p className="text-slate-500 mt-1 text-sm">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Perangkat</h1>
+        <p className="text-slate-500 mt-1 text-xs sm:text-sm">
           {total > 0 ? `${total} terdaftar · ${online} online` : 'Kelola perangkat GPS Tracker'}
         </p>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
         <Button
           variant="outline"
           size="sm"
           onClick={onRefresh}
           disabled={loading}
-          className="gap-1.5"
+          className="gap-1.5 flex-1 sm:flex-initial"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -557,7 +557,7 @@ function PageHeader({
         <Button
           size="sm"
           onClick={onOpenAdd}
-          className="gap-1.5 bg-blue-600 hover:bg-blue-700 text-white"
+          className="gap-1.5 bg-blue-600 hover:bg-blue-700 text-white flex-1 sm:flex-initial"
         >
           <PlusCircle className="h-3.5 w-3.5" />
           Tambah Perangkat

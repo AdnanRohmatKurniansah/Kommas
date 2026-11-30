@@ -64,7 +64,15 @@ export function Map({ locations, geofencePolygon, center, zoom = 15 }: MapProps)
     layersRef.current = layerGroup
     mapRef.current = map
 
+    const handleResize = () => {
+      if (mapRef.current) {
+        mapRef.current.invalidateSize()
+      }
+    }
+    window.addEventListener('resize', handleResize)
+
     return () => {
+      window.removeEventListener('resize', handleResize)
       map.remove()
       mapRef.current = null
       layersRef.current = null
@@ -223,7 +231,7 @@ export function Map({ locations, geofencePolygon, center, zoom = 15 }: MapProps)
 
   if (!isClient) {
     return (
-      <div className="w-full h-[520px] bg-slate-50 flex items-center justify-center">
+      <div className="w-full h-[380px] sm:h-[460px] lg:h-[540px] bg-slate-50 flex items-center justify-center">
         <p className="text-sm text-slate-400">Menyiapkan peta...</p>
       </div>
     )
@@ -232,7 +240,7 @@ export function Map({ locations, geofencePolygon, center, zoom = 15 }: MapProps)
   return (
     <div
       ref={mapContainerRef}
-      className="w-full h-[520px] bg-slate-100 z-0 relative"
+      className="w-full h-[380px] sm:h-[460px] lg:h-[540px] bg-slate-100 z-0 relative"
     />
   )
 }

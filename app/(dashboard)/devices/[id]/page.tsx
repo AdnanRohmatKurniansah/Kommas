@@ -215,22 +215,22 @@ export default function DeviceDetailPage() {
           <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Perangkat
         </Link>
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
             <div
-              className={`flex h-11 w-11 items-center justify-center rounded-xl ${
+              className={`flex h-11 w-11 items-center justify-center rounded-xl shrink-0 ${
                 device.isOnline ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'
               }`}
             >
               <Smartphone className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-slate-900">{device.deviceName}</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{device.deviceName}</h1>
               <p className="text-xs text-slate-400 font-mono mt-0.5">{device.deviceId}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge variant={device.isOnline ? 'success' : 'secondary'} className="gap-1.5 px-3 py-1">
               <span
                 className={`h-2 w-2 rounded-full ${

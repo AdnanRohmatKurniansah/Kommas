@@ -145,9 +145,9 @@ export default function GeofencePage() {
 
   return (
     <div>
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-slate-900">Pengaturan Geofence</h1>
-        <p className="text-slate-500 mt-1 text-sm">Kelola area aman untuk perangkat tracker</p>
+      <div className="mb-6 sm:mb-8">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Pengaturan Geofence</h1>
+        <p className="text-slate-500 mt-1 text-xs sm:text-sm">Kelola area aman untuk perangkat tracker</p>
       </div>
 
       {/* Info Notice */}

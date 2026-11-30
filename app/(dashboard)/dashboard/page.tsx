@@ -106,9 +106,9 @@ export default async function DashboardPage() {
   if (!data) {
     return (
       <div>
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
-          <p className="text-slate-500 mt-1 text-sm">Monitoring GPS Tracker IoT</p>
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Dashboard</h1>
+          <p className="text-slate-500 mt-1 text-xs sm:text-sm">Monitoring GPS Tracker IoT</p>
         </div>
         <ErrorState message="Tidak dapat memuat data dashboard. Pastikan database sudah disetup dan server berjalan." />
       </div>
@@ -119,9 +119,9 @@ export default async function DashboardPage() {
 
   return (
     <div>
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
-        <p className="text-slate-500 mt-1 text-sm">Monitoring GPS Tracker IoT</p>
+      <div className="mb-6 sm:mb-8">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Dashboard</h1>
+        <p className="text-slate-500 mt-1 text-xs sm:text-sm">Monitoring GPS Tracker IoT</p>
       </div>
 
       {/* Stats Grid */}

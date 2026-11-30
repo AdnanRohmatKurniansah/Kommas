@@ -255,8 +255,9 @@ export default function HistoryPage() {
           </Card>
 
           {/* Pagination */}
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500 py-2">
+            <p className="text-center sm:text-left">
+              Menampilkan{' '}
               <span className="font-medium text-slate-900">
                 {(pagination.page - 1) * pagination.limit + 1}–
                 {Math.min(pagination.page * pagination.limit, pagination.total)}
@@ -264,7 +265,7 @@ export default function HistoryPage() {
               dari <span className="font-medium text-slate-900">{pagination.total}</span> hasil
             </p>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 flex-wrap justify-center">
               <Button
                 variant="outline"
                 size="icon"
@@ -318,9 +319,9 @@ export default function HistoryPage() {
 
 function PageHeader() {
   return (
-    <div className="mb-8">
-      <h1 className="text-2xl font-bold text-slate-900">Riwayat Lokasi</h1>
-      <p className="text-slate-500 mt-1 text-sm">Lihat riwayat perjalanan perangkat</p>
+    <div className="mb-6 sm:mb-8">
+      <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Riwayat Lokasi</h1>
+      <p className="text-slate-500 mt-1 text-xs sm:text-sm">Lihat riwayat perjalanan perangkat</p>
     </div>
   )
 }

@@ -1,0 +1,64 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Device {
+  id          Int        @id @default(autoincrement())
+  deviceId    String     @unique @db.VarChar(50)
+  tokenHash   String     @db.VarChar(255)
+  deviceName  String     @db.VarChar(100)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  locations   Location[]
+  geofences   Geofence[]
+
+  @@index([deviceId])
+  @@map("devices")
+}
+
+enum GeofenceStatus {
+  INSIDE
+  OUTSIDE
+  UNKNOWN
+}
+
+model Location {
+  id              Int             @id @default(autoincrement())
+  recordUuid      String          @unique @db.VarChar(100)
+  deviceId        String          @db.VarChar(50)
+  latitude        Decimal         @db.Decimal(10, 8)
+  longitude       Decimal         @db.Decimal(11, 8)
+  geofenceStatus  GeofenceStatus  @default(UNKNOWN)
+  sos             Boolean         @default(false)
+  recordedAt      DateTime
+  receivedAt      DateTime        @default(now())
+  device          Device          @relation(fields: [deviceId], references: [deviceId], onDelete: Cascade)
+
+  @@index([deviceId, recordedAt(sort: Desc)])
+  @@index([recordUuid])
+  @@index([recordedAt(sort: Desc)])
+  @@map("locations")
+}
+
+model Geofence {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(100)
+  deviceId    String?  @db.VarChar(50)
+  polygon     Json     // Array of {lat, lon} points
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  device      Device?  @relation(fields: [deviceId], references: [deviceId], onDelete: SetNull)
+
+  @@index([deviceId])
+  @@index([isActive])
+  @@map("geofences")
+}

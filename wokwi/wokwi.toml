@@ -1,0 +1,9 @@
+[wokwi]
+version = 1
+firmware = "../firmware/esp32/gps_tracker.ino"
+elf = ""
+
+[[net.forward]]
+# Forward serial output to console
+from = "Serial"
+to = "console"

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { hashToken } from '@/lib/auth'
 
 export async function GET(
   request: Request,
@@ -111,4 +112,84 @@ export async function DELETE(
       { status: 500 }
     )
   }
+}
+
+export async function PUT(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params
+    const body = await request.json()
+    const { deviceName, deviceToken } = body
+
+    const existing = await prisma.device.findUnique({
+      where: { deviceId: id }
+    })
+
+    if (!existing) {
+      return NextResponse.json(
+        { error: 'Perangkat tidak ditemukan' },
+        { status: 404 }
+      )
+    }
+
+    const dataToUpdate: { deviceName?: string; tokenHash?: string } = {}
+
+    if (deviceName !== undefined) {
+      if (typeof deviceName !== 'string' || deviceName.trim().length === 0) {
+        return NextResponse.json(
+          { error: 'Nama perangkat tidak boleh kosong' },
+          { status: 400 }
+        )
+      }
+      dataToUpdate.deviceName = deviceName.trim()
+    }
+
+    if (deviceToken !== undefined && String(deviceToken).trim().length > 0) {
+      if (typeof deviceToken !== 'string' || deviceToken.trim().length < 6) {
+        return NextResponse.json(
+          { error: 'Device token minimal 6 karakter' },
+          { status: 400 }
+        )
+      }
+      dataToUpdate.tokenHash = await hashToken(deviceToken.trim())
+    }
+
+    if (Object.keys(dataToUpdate).length === 0) {
+      return NextResponse.json(
+        { error: 'Tidak ada data yang diubah' },
+        { status: 400 }
+      )
+    }
+
+    const updated = await prisma.device.update({
+      where: { deviceId: id },
+      data: dataToUpdate,
+      select: {
+        deviceId: true,
+        deviceName: true,
+        createdAt: true,
+        updatedAt: true
+      }
+    })
+
+    return NextResponse.json({
+      message: 'Data perangkat berhasil diperbarui',
+      data: updated
+    })
+  } catch (error) {
+    console.error('Error updating device:', error)
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    )
+  }
+}
+
+export async function PATCH(
+  request: Request,
+  props: { params: Promise<{ id: string }> }
+) {
+  return PUT(request, props)
 }

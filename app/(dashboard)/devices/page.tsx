@@ -18,6 +18,8 @@ import {
   X,
   KeyRound,
   RefreshCw,
+  Pencil,
+  CheckCircle,
 } from 'lucide-react'
 
 interface Device {
@@ -35,7 +37,13 @@ interface Device {
   isOnline: boolean
 }
 
-function DeviceCard({ device }: { device: Device }) {
+function DeviceCard({
+  device,
+  onEdit,
+}: {
+  device: Device
+  onEdit?: (device: Device) => void
+}) {
   const loc = device.latestLocation
 
   return (
@@ -61,14 +69,23 @@ function DeviceCard({ device }: { device: Device }) {
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <div
-                className={`h-1.5 w-1.5 rounded-full ${
-                  device.isOnline ? 'bg-green-500 animate-pulse' : 'bg-slate-300'
-                }`}
-              />
               <Badge variant={device.isOnline ? 'success' : 'secondary'}>
                 {device.isOnline ? 'Online' : 'Offline'}
               </Badge>
+              {onEdit && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    onEdit(device)
+                  }}
+                  className="p-1 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors"
+                  title="Edit Perangkat"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
           </div>
         </CardHeader>
@@ -142,6 +159,69 @@ export default function DevicesPage() {
   const [newDeviceToken, setNewDeviceToken] = useState('SECRET_TOKEN_GPS001')
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState('')
+
+  // Edit states
+  const [editingDevice, setEditingDevice] = useState<Device | null>(null)
+  const [editName, setEditName] = useState('')
+  const [editToken, setEditToken] = useState('')
+  const [savingEdit, setSavingEdit] = useState(false)
+  const [editError, setEditError] = useState('')
+  const [editSuccess, setEditSuccess] = useState('')
+
+  const openEditModal = (device: Device) => {
+    setEditingDevice(device)
+    setEditName(device.deviceName)
+    setEditToken('')
+    setEditError('')
+  }
+
+  const handleEditDevice = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingDevice) return
+
+    if (!editName.trim()) {
+      setEditError('Nama perangkat wajib diisi')
+      return
+    }
+
+    try {
+      setSavingEdit(true)
+      setEditError('')
+
+      const payload: { deviceName: string; deviceToken?: string } = {
+        deviceName: editName.trim(),
+      }
+
+      if (editToken.trim()) {
+        if (editToken.trim().length < 6) {
+          setEditError('Device token minimal 6 karakter')
+          setSavingEdit(false)
+          return
+        }
+        payload.deviceToken = editToken.trim()
+      }
+
+      const res = await fetch(`/api/devices/${editingDevice.deviceId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(data.error || 'Gagal mengubah data perangkat')
+      }
+
+      setEditingDevice(null)
+      setEditSuccess('Data perangkat berhasil diperbarui')
+      setTimeout(() => setEditSuccess(''), 4000)
+      await fetchDevices()
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'Terjadi kesalahan')
+    } finally {
+      setSavingEdit(false)
+    }
+  }
 
   const fetchDevices = async () => {
     try {
@@ -217,6 +297,13 @@ export default function DevicesPage() {
         loading={loading}
       />
 
+      {editSuccess && (
+        <div className="mb-6 flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg text-xs text-green-800">
+          <CheckCircle className="h-4 w-4 text-green-600 shrink-0" />
+          <span>{editSuccess}</span>
+        </div>
+      )}
+
       {loading && devices.length === 0 ? (
         <LoadingState message="Memuat daftar perangkat..." />
       ) : error && devices.length === 0 ? (
@@ -229,7 +316,11 @@ export default function DevicesPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {devices.map((device) => (
-            <DeviceCard key={device.deviceId} device={device} />
+            <DeviceCard
+              key={device.deviceId}
+              device={device}
+              onEdit={openEditModal}
+            />
           ))}
         </div>
       )}
@@ -328,6 +419,99 @@ export default function DevicesPage() {
                   disabled={submitting}
                 >
                   {submitting ? 'Menyimpan...' : 'Simpan Perangkat'}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Device Modal */}
+      {editingDevice && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md bg-white rounded-xl shadow-xl overflow-hidden border border-slate-200">
+            <div className="flex items-center justify-between p-4 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <Pencil className="h-4 w-4 text-blue-600" />
+                <h3 className="font-semibold text-slate-900 text-sm">Edit Data Perangkat</h3>
+              </div>
+              <button
+                onClick={() => setEditingDevice(null)}
+                className="text-slate-400 hover:text-slate-600"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleEditDevice} className="p-4 space-y-4">
+              {editError && (
+                <div className="p-3 bg-red-50 text-red-700 text-xs rounded-lg border border-red-200">
+                  {editError}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Device ID
+                </label>
+                <input
+                  type="text"
+                  value={editingDevice.deviceId}
+                  disabled
+                  className="w-full px-3 py-2 text-xs font-mono border border-slate-200 rounded-lg bg-slate-50 text-slate-500 cursor-not-allowed"
+                />
+                <p className="text-[11px] text-slate-400 mt-1">
+                  ID perangkat unik dan tertanam pada firmware GPS tracker.
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Nama Perangkat <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  placeholder="Contoh: GPS Tracker Lansia - Bpk. Slamet"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Update Token Baru (Opsional)
+                </label>
+                <input
+                  type="text"
+                  value={editToken}
+                  onChange={(e) => setEditToken(e.target.value)}
+                  placeholder="Kosongkan jika tidak ingin mengubah token"
+                  className="w-full px-3 py-2 text-xs font-mono border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <p className="text-[11px] text-slate-400 mt-1">
+                  Isi hanya jika ingin memperbarui kunci rahasia autentikasi perangkat.
+                </p>
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => setEditingDevice(null)}
+                >
+                  Batal
+                </Button>
+                <Button
+                  type="submit"
+                  size="sm"
+                  className="flex-1"
+                  disabled={savingEdit}
+                >
+                  {savingEdit ? 'Menyimpan...' : 'Simpan Perubahan'}
                 </Button>
               </div>
             </form>

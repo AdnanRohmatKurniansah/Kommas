@@ -84,26 +84,27 @@ export default function MapPage() {
       setError(null)
       if (manual) setRefreshing(true)
 
-      // 1. Fetch latest locations
-      const locRes = await fetch('/api/locations/latest')
-      if (!locRes.ok) throw new Error('Gagal mengambil data lokasi terbaru')
-      const locData = await locRes.json()
-      setLocations(locData.data || [])
+      // Parallel fetch locations and geofence
+      const [locRes, geoRes] = await Promise.all([
+        fetch('/api/locations/latest'),
+        fetch('/api/geofences').catch(() => null),
+      ])
 
-      // 2. Fetch active geofences
-      try {
-        const geoRes = await fetch('/api/geofences')
-        if (geoRes.ok) {
-          const geoData = await geoRes.json()
-          if (geoData.data && geoData.data.length > 0) {
-            const active = geoData.data.find((g: Geofence) => g.isActive) || geoData.data[0]
-            if (active && Array.isArray(active.polygon) && active.polygon.length >= 3) {
-              setGeofencePolygon(active.polygon)
-            }
+      if (locRes.ok) {
+        const locData = await locRes.json()
+        setLocations(locData.data || [])
+      } else {
+        throw new Error('Gagal mengambil data lokasi terbaru')
+      }
+
+      if (geoRes && geoRes.ok) {
+        const geoData = await geoRes.json()
+        if (geoData.data && geoData.data.length > 0) {
+          const active = geoData.data.find((g: Geofence) => g.isActive) || geoData.data[0]
+          if (active && Array.isArray(active.polygon) && active.polygon.length >= 3) {
+            setGeofencePolygon(active.polygon)
           }
         }
-      } catch {
-        // Geofence fetch optional fallback
       }
 
       setLastUpdate(new Date())
@@ -164,48 +165,23 @@ export default function MapPage() {
   const outside = locations.filter((l) => l.geofenceStatus === 'OUTSIDE').length
   const sos = locations.filter((l) => l.sos).length
 
-  if (loading) {
-    return (
-      <div>
-        <PageHeader
-          lastUpdate={lastUpdate}
-          refreshing={false}
-          onRefresh={() => fetchData(true)}
-          onOpenSimulate={() => setShowSimulateModal(true)}
-        />
-        <LoadingState message="Memuat peta..." />
-      </div>
-    )
-  }
-
-  if (error && locations.length === 0) {
-    return (
-      <div>
-        <PageHeader
-          lastUpdate={lastUpdate}
-          refreshing={false}
-          onRefresh={() => fetchData(true)}
-          onOpenSimulate={() => setShowSimulateModal(true)}
-        />
-        <ErrorState
-          message={error}
-          onRetry={() => {
-            setLoading(true)
-            fetchData()
-          }}
-        />
-      </div>
-    )
-  }
-
   return (
     <div>
       <PageHeader
         lastUpdate={lastUpdate}
-        refreshing={refreshing}
+        refreshing={refreshing || loading}
         onRefresh={() => fetchData(true)}
         onOpenSimulate={() => setShowSimulateModal(true)}
       />
+
+      {error && (
+        <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center justify-between">
+          <span>{error}</span>
+          <button onClick={() => fetchData(true)} className="underline font-medium ml-2">
+            Coba lagi
+          </button>
+        </div>
+      )}
 
       {/* Stats Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">

@@ -62,3 +62,25 @@ model Geofence {
   @@index([isActive])
   @@map("geofences")
 }
+
+enum Role {
+  SUPERADMIN
+  PERAWAT
+  PENJAGA
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique @db.VarChar(50)
+  password  String   @db.VarChar(255)
+  name      String   @db.VarChar(100)
+  role      Role     @default(PERAWAT)
+  phone     String?  @db.VarChar(20)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([username])
+  @@index([role])
+  @@map("users")
+}
+

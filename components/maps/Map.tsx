@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { toCoord } from '@/lib/utils'
@@ -33,20 +33,14 @@ interface MapProps {
   zoom?: number
 }
 
-export function Map({ locations, geofencePolygon, center, zoom = 15 }: MapProps) {
+export function Map({ locations, geofencePolygon, center, zoom = 17 }: MapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const layersRef = useRef<L.LayerGroup | null>(null)
-  const [isClient, setIsClient] = useState(false)
 
+  // Initialize Leaflet map immediately on mount
   useEffect(() => {
-    setIsClient(true)
-  }, [])
-
-  // Initialize Leaflet map once
-  useEffect(() => {
-    if (!isClient || !mapContainerRef.current) return
-    if (mapRef.current) return
+    if (!mapContainerRef.current || mapRef.current) return
 
     const defaultCenter: [number, number] = center || [-7.828094, 110.391509]
 
@@ -77,7 +71,7 @@ export function Map({ locations, geofencePolygon, center, zoom = 15 }: MapProps)
       mapRef.current = null
       layersRef.current = null
     }
-  }, [isClient, center, zoom])
+  }, [center, zoom])
 
   // Update markers and polygon whenever data changes
   useEffect(() => {
@@ -86,7 +80,7 @@ export function Map({ locations, geofencePolygon, center, zoom = 15 }: MapProps)
     const layerGroup = layersRef.current
     layerGroup.clearLayers()
 
-    // Add geofence polygon if provided
+    // Add geofence polygon immediately
     if (geofencePolygon && geofencePolygon.length > 0) {
       const polygonCoords: [number, number][] = geofencePolygon.map((p) => [
         Number(p.lat),
@@ -96,9 +90,9 @@ export function Map({ locations, geofencePolygon, center, zoom = 15 }: MapProps)
       L.polygon(polygonCoords, {
         color: '#2563eb',
         fillColor: '#3b82f6',
-        fillOpacity: 0.12,
-        weight: 2,
-        dashArray: '4, 6',
+        fillOpacity: 0.15,
+        weight: 2.5,
+        dashArray: '5, 6',
       }).addTo(layerGroup)
     }
 
@@ -228,14 +222,6 @@ export function Map({ locations, geofencePolygon, center, zoom = 15 }: MapProps)
       })
     }
   }, [locations, geofencePolygon])
-
-  if (!isClient) {
-    return (
-      <div className="w-full h-[380px] sm:h-[460px] lg:h-[540px] bg-slate-50 flex items-center justify-center">
-        <p className="text-sm text-slate-400">Menyiapkan peta...</p>
-      </div>
-    )
-  }
 
   return (
     <div

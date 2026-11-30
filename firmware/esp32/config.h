@@ -15,8 +15,8 @@
 // MODE SELECTION
 // ============================================================
 // Uncomment one mode only:
-#define SIMULATION_MODE
-// #define HARDWARE_MODE
+// #define SIMULATION_MODE
+#define HARDWARE_MODE
 
 // ============================================================
 // GPIO PIN CONFIGURATION

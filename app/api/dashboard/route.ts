@@ -52,7 +52,9 @@ export async function GET() {
         device: {
           select: {
             deviceId: true,
-            deviceName: true
+            deviceName: true,
+            elderlyName: true,
+            elderlyRoom: true,
           }
         }
       },

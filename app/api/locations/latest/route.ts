@@ -6,21 +6,27 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url)
     const deviceId = searchParams.get('deviceId')
 
+    const deviceSelect = {
+      deviceId: true,
+      deviceName: true,
+      elderlyName: true,
+      elderlyAge: true,
+      elderlyRoom: true,
+      elderlyGender: true,
+    }
+
     if (deviceId) {
       // Get latest location for specific device
       const location = await prisma.location.findFirst({
         where: { deviceId },
         include: {
           device: {
-            select: {
-              deviceId: true,
-              deviceName: true
-            }
-          }
+            select: deviceSelect,
+          },
         },
         orderBy: {
-          recordedAt: 'desc'
-        }
+          recordedAt: 'desc',
+        },
       })
 
       if (!location) {
@@ -35,39 +41,37 @@ export async function GET(request: Request) {
           ...location,
           latitude: Number(location.latitude),
           longitude: Number(location.longitude),
-        }
+        },
       })
     }
 
     // Get latest location for all devices
     const devices = await prisma.device.findMany({
-      select: {
-        deviceId: true,
-        deviceName: true
-      }
+      select: deviceSelect,
     })
 
     const latestLocations = await Promise.all(
-      devices.map(async (device: { deviceId: string; deviceName: string }) => {
+      devices.map(async (device) => {
         const location = await prisma.location.findFirst({
           where: { deviceId: device.deviceId },
-          orderBy: { recordedAt: 'desc' }
+          orderBy: { recordedAt: 'desc' },
         })
         return location
           ? {
               ...location,
               latitude: Number(location.latitude),
               longitude: Number(location.longitude),
-              device
+              device,
             }
           : null
       })
     )
 
-    const filteredLocations = latestLocations.filter((loc): loc is NonNullable<typeof loc> => loc !== null)
+    const filteredLocations = latestLocations.filter(
+      (loc): loc is NonNullable<typeof loc> => loc !== null
+    )
 
     return NextResponse.json({ data: filteredLocations })
-
   } catch (error) {
     console.error('Error fetching latest locations:', error)
     return NextResponse.json(

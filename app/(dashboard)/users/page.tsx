@@ -19,6 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { LoadingState, ErrorState, EmptyState } from '@/components/shared/States'
+import { TableSkeleton } from '@/components/ui/skeleton'
 import { formatDateTime } from '@/lib/utils'
 
 interface UserItem {
@@ -289,7 +290,7 @@ export default function UsersPage() {
 
       {/* Content */}
       {loading && users.length === 0 ? (
-        <LoadingState message="Memuat daftar petugas..." />
+        <TableSkeleton rows={6} cols={5} />
       ) : error ? (
         <ErrorState message={error} onRetry={fetchUsers} />
       ) : filteredUsers.length === 0 ? (

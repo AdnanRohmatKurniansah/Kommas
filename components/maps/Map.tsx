@@ -23,6 +23,10 @@ interface Location {
   device: {
     deviceId: string
     deviceName: string
+    elderlyName?: string | null
+    elderlyAge?: number | null
+    elderlyRoom?: string | null
+    elderlyGender?: string | null
   }
 }
 
@@ -167,9 +171,29 @@ export function Map({ locations, geofencePolygon, center, zoom = 17 }: MapProps)
             ? '#92400e'
             : '#475569'
 
+        const elderlyBox = location.device?.elderlyName
+          ? `
+            <div style="background: #fef9c3; border: 1px solid #fef08a; border-radius: 8px; padding: 6px 8px; margin-bottom: 8px;">
+              <div style="font-weight: 700; font-size: 13px; color: #854d0e;">
+                🧓 ${location.device.elderlyName}
+              </div>
+              ${
+                location.device.elderlyRoom || location.device.elderlyAge
+                  ? `<div style="font-size: 11px; color: #a16207; margin-top: 2px;">
+                      ${location.device.elderlyRoom || ''} ${
+                      location.device.elderlyAge ? `(${location.device.elderlyAge} thn)` : ''
+                    }
+                    </div>`
+                  : ''
+              }
+            </div>
+          `
+          : ''
+
         const popupContent = `
-          <div style="min-width: 210px; font-family: ui-sans-serif, system-ui, sans-serif;">
-            <div style="font-weight: 600; font-size: 14px; color: #0f172a; margin-bottom: 4px;">
+          <div style="min-width: 220px; font-family: ui-sans-serif, system-ui, sans-serif;">
+            ${elderlyBox}
+            <div style="font-weight: 600; font-size: 13px; color: #0f172a; margin-bottom: 2px;">
               ${location.device?.deviceName || 'Perangkat'}
             </div>
             <div style="font-size: 11px; font-family: monospace; color: #64748b; margin-bottom: 8px;">

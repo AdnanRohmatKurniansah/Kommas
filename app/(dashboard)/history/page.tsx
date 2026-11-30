@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { formatDateTime, formatCoordinate } from '@/lib/utils'
-import { LoadingState, ErrorState, EmptyState } from '@/components/shared/States'
+import { ErrorState, EmptyState } from '@/components/shared/States'
+import { TableSkeleton } from '@/components/ui/skeleton'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -27,6 +28,8 @@ interface Location {
   device: {
     deviceId: string
     deviceName: string
+    elderlyName?: string | null
+    elderlyRoom?: string | null
   }
 }
 
@@ -57,7 +60,9 @@ export default function HistoryPage() {
   const [selectedDevice, setSelectedDevice] = useState<string>('')
   const [startDate, setStartDate] = useState<string>('')
   const [endDate, setEndDate] = useState<string>('')
-  const [devices, setDevices] = useState<Array<{ deviceId: string; deviceName: string }>>([])
+  const [devices, setDevices] = useState<
+    Array<{ deviceId: string; deviceName: string; elderlyName?: string | null }>
+  >([])
 
   const fetchDevices = async () => {
     try {
@@ -120,7 +125,7 @@ export default function HistoryPage() {
     return (
       <div>
         <PageHeader />
-        <LoadingState message="Memuat riwayat lokasi..." />
+        <TableSkeleton rows={8} cols={6} />
       </div>
     )
   }
@@ -151,7 +156,8 @@ export default function HistoryPage() {
                 <option value="">Semua Perangkat</option>
                 {devices.map((device) => (
                   <option key={device.deviceId} value={device.deviceId}>
-                    {device.deviceName}
+                    {device.deviceName}{' '}
+                    {device.elderlyName ? `(🧓 ${device.elderlyName})` : ''} - {device.deviceId}
                   </option>
                 ))}
               </select>
@@ -194,7 +200,9 @@ export default function HistoryPage() {
       </Card>
 
       {/* Results */}
-      {error ? (
+      {loading ? (
+        <TableSkeleton rows={8} cols={6} />
+      ) : error ? (
         <ErrorState message={error} onRetry={() => fetchLocations(pagination.page)} />
       ) : locations.length === 0 ? (
         <EmptyState
@@ -208,7 +216,7 @@ export default function HistoryPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead className="pl-6">Waktu</TableHead>
-                  <TableHead>Perangkat</TableHead>
+                  <TableHead>Perangkat & Lansia</TableHead>
                   <TableHead>Latitude</TableHead>
                   <TableHead>Longitude</TableHead>
                   <TableHead>Status</TableHead>
@@ -222,10 +230,17 @@ export default function HistoryPage() {
                       {formatDateTime(location.recordedAt)}
                     </TableCell>
                     <TableCell>
-                      <p className="text-sm font-medium text-slate-900">
-                        {location.device.deviceName}
-                      </p>
-                      <p className="text-xs text-slate-400">{location.device.deviceId}</p>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <p className="text-sm font-medium text-slate-900">
+                          {location.device.deviceName}
+                        </p>
+                        {location.device.elderlyName && (
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                            🧓 {location.device.elderlyName}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-400 font-mono mt-0.5">{location.device.deviceId}</p>
                     </TableCell>
                     <TableCell className="font-mono text-xs text-slate-700">
                       {formatCoordinate(location.latitude, 'lat')}

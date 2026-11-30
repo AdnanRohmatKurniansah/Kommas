@@ -11,14 +11,19 @@ datasource db {
 }
 
 model Device {
-  id          Int        @id @default(autoincrement())
-  deviceId    String     @unique @db.VarChar(50)
-  tokenHash   String     @db.VarChar(255)
-  deviceName  String     @db.VarChar(100)
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-  locations   Location[]
-  geofences   Geofence[]
+  id            Int        @id @default(autoincrement())
+  deviceId      String     @unique @db.VarChar(50)
+  tokenHash     String     @db.VarChar(255)
+  deviceName    String     @db.VarChar(100)
+  elderlyName   String?    @db.VarChar(100)
+  elderlyAge    Int?
+  elderlyRoom   String?    @db.VarChar(50)
+  elderlyGender String?    @db.VarChar(20)
+  elderlyNotes  String?    @db.Text
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  locations     Location[]
+  geofences     Geofence[]
 
   @@index([deviceId])
   @@map("devices")

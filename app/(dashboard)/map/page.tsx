@@ -42,6 +42,9 @@ interface Location {
   device: {
     deviceId: string
     deviceName: string
+    elderlyName?: string | null
+    elderlyRoom?: string | null
+    elderlyAge?: number | null
   }
 }
 
@@ -266,11 +269,19 @@ export default function MapPage() {
                 <div key={location.id}>
                   <div className="flex items-center justify-between py-2">
                     <div>
-                      <p className="text-sm font-medium text-slate-900">
-                        {location.device?.deviceName || 'Perangkat'}
-                      </p>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <p className="text-sm font-medium text-slate-900">
+                          {location.device?.deviceName || 'Perangkat'}
+                        </p>
+                        {location.device?.elderlyName && (
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                            🧓 {location.device.elderlyName}
+                          </span>
+                        )}
+                      </div>
                       <p className="text-xs font-mono text-slate-500 mt-0.5">
                         {toCoord(location.latitude, 5)}, {toCoord(location.longitude, 5)}
+                        {location.device?.elderlyRoom ? ` • ${location.device.elderlyRoom}` : ''}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">

@@ -22,6 +22,8 @@ interface Location {
   device: {
     deviceId: string
     deviceName: string
+    elderlyName?: string | null
+    elderlyRoom?: string | null
   }
 }
 
@@ -82,10 +84,17 @@ export function RecentActivity({ locations }: RecentActivityProps) {
                   <StatusIcon sos={location.sos} status={location.geofenceStatus} />
                 </TableCell>
                 <TableCell>
-                  <p className="font-medium text-slate-900 text-sm">
-                    {location.device.deviceName}
-                  </p>
-                  <p className="text-xs text-slate-400 mt-0.5">{location.device.deviceId}</p>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <p className="font-medium text-slate-900 text-sm">
+                      {location.device.deviceName}
+                    </p>
+                    {location.device.elderlyName && (
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                        🧓 {location.device.elderlyName}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-400 mt-0.5 font-mono">{location.device.deviceId}</p>
                 </TableCell>
                 <TableCell>
                   <span className="font-mono text-xs text-slate-600">

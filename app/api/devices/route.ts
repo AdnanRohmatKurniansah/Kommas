@@ -9,14 +9,19 @@ export async function GET() {
       select: {
         deviceId: true,
         deviceName: true,
-        createdAt: true
+        elderlyName: true,
+        elderlyAge: true,
+        elderlyRoom: true,
+        elderlyGender: true,
+        elderlyNotes: true,
+        createdAt: true,
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
     })
 
     // Get latest location for each device with status
     const devicesWithStatus = await Promise.all(
-      devices.map(async (device: { deviceId: string; deviceName: string; createdAt: Date }) => {
+      devices.map(async (device) => {
         const latestLocation = await prisma.location.findFirst({
           where: { deviceId: device.deviceId },
           orderBy: { recordedAt: 'desc' },
@@ -25,74 +30,72 @@ export async function GET() {
             longitude: true,
             geofenceStatus: true,
             sos: true,
-            recordedAt: true
-          }
+            recordedAt: true,
+          },
         })
 
         const totalLocations = await prisma.location.count({
-          where: { deviceId: device.deviceId }
+          where: { deviceId: device.deviceId },
         })
 
         // Check if device is online (last update within 5 minutes)
-        const isOnline = latestLocation 
-          ? (new Date().getTime() - new Date(latestLocation.recordedAt).getTime()) <= 5 * 60 * 1000
+        const isOnline = latestLocation
+          ? new Date().getTime() - new Date(latestLocation.recordedAt).getTime() <= 5 * 60 * 1000
           : false
 
         return {
           ...device,
-          latestLocation: latestLocation ? {
-            ...latestLocation,
-            latitude: Number(latestLocation.latitude),
-            longitude: Number(latestLocation.longitude)
-          } : null,
+          latestLocation: latestLocation
+            ? {
+                ...latestLocation,
+                latitude: Number(latestLocation.latitude),
+                longitude: Number(latestLocation.longitude),
+              }
+            : null,
           totalLocations,
-          isOnline
+          isOnline,
         }
       })
     )
 
     return NextResponse.json({ data: devicesWithStatus })
-
   } catch (error) {
     console.error('Error fetching devices:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }
 
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    const { deviceId, deviceName, deviceToken } = body
+    const {
+      deviceId,
+      deviceName,
+      deviceToken,
+      elderlyName,
+      elderlyAge,
+      elderlyRoom,
+      elderlyGender,
+      elderlyNotes,
+    } = body
 
     if (!deviceId || typeof deviceId !== 'string' || deviceId.trim().length < 3) {
-      return NextResponse.json(
-        { error: 'Device ID minimal 3 karakter' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Device ID minimal 3 karakter' }, { status: 400 })
     }
 
     if (!deviceName || typeof deviceName !== 'string' || deviceName.trim().length === 0) {
-      return NextResponse.json(
-        { error: 'Nama perangkat wajib diisi' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Nama perangkat wajib diisi' }, { status: 400 })
     }
 
     if (!deviceToken || typeof deviceToken !== 'string' || deviceToken.trim().length < 6) {
-      return NextResponse.json(
-        { error: 'Device token minimal 6 karakter' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Device token minimal 6 karakter' }, { status: 400 })
     }
 
     const cleanDeviceId = deviceId.trim().toUpperCase()
 
     // Check if device already exists
     const existing = await prisma.device.findUnique({
-      where: { deviceId: cleanDeviceId }
+      where: { deviceId: cleanDeviceId },
     })
 
     if (existing) {
@@ -108,15 +111,25 @@ export async function POST(request: Request) {
       data: {
         deviceId: cleanDeviceId,
         deviceName: deviceName.trim(),
-        tokenHash
+        tokenHash,
+        elderlyName: elderlyName ? String(elderlyName).trim() : null,
+        elderlyAge: elderlyAge ? parseInt(String(elderlyAge), 10) || null : null,
+        elderlyRoom: elderlyRoom ? String(elderlyRoom).trim() : null,
+        elderlyGender: elderlyGender ? String(elderlyGender).trim() : null,
+        elderlyNotes: elderlyNotes ? String(elderlyNotes).trim() : null,
       },
       select: {
         id: true,
         deviceId: true,
         deviceName: true,
+        elderlyName: true,
+        elderlyAge: true,
+        elderlyRoom: true,
+        elderlyGender: true,
+        elderlyNotes: true,
         createdAt: true,
-        updatedAt: true
-      }
+        updatedAt: true,
+      },
     })
 
     return NextResponse.json(
@@ -125,9 +138,6 @@ export async function POST(request: Request) {
     )
   } catch (error) {
     console.error('Error adding device:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }

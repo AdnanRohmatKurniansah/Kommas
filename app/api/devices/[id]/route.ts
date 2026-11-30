@@ -8,77 +8,77 @@ export async function GET(
 ) {
   try {
     const { id } = await params
-    
+
     // Get device info
     const device = await prisma.device.findUnique({
       where: { deviceId: id },
       select: {
         deviceId: true,
         deviceName: true,
+        elderlyName: true,
+        elderlyAge: true,
+        elderlyRoom: true,
+        elderlyGender: true,
+        elderlyNotes: true,
         createdAt: true,
-        updatedAt: true
-      }
+        updatedAt: true,
+      },
     })
 
     if (!device) {
-      return NextResponse.json(
-        { error: 'Device not found' },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: 'Device not found' }, { status: 404 })
     }
 
     // Get latest location
     const latestLocation = await prisma.location.findFirst({
       where: { deviceId: id },
-      orderBy: { recordedAt: 'desc' }
+      orderBy: { recordedAt: 'desc' },
     })
 
     // Get statistics
     const totalLocations = await prisma.location.count({
-      where: { deviceId: id }
+      where: { deviceId: id },
     })
 
     const sosCount = await prisma.location.count({
-      where: { deviceId: id, sos: true }
+      where: { deviceId: id, sos: true },
     })
 
     const insideCount = await prisma.location.count({
-      where: { deviceId: id, geofenceStatus: 'INSIDE' }
+      where: { deviceId: id, geofenceStatus: 'INSIDE' },
     })
 
     const outsideCount = await prisma.location.count({
-      where: { deviceId: id, geofenceStatus: 'OUTSIDE' }
+      where: { deviceId: id, geofenceStatus: 'OUTSIDE' },
     })
 
     // Check if online
-    const isOnline = latestLocation 
-      ? (new Date().getTime() - new Date(latestLocation.recordedAt).getTime()) <= 5 * 60 * 1000
+    const isOnline = latestLocation
+      ? new Date().getTime() - new Date(latestLocation.recordedAt).getTime() <= 5 * 60 * 1000
       : false
 
     return NextResponse.json({
       data: {
         ...device,
-        latestLocation: latestLocation ? {
-          ...latestLocation,
-          latitude: Number(latestLocation.latitude),
-          longitude: Number(latestLocation.longitude)
-        } : null,
+        latestLocation: latestLocation
+          ? {
+              ...latestLocation,
+              latitude: Number(latestLocation.latitude),
+              longitude: Number(latestLocation.longitude),
+            }
+          : null,
         isOnline,
         statistics: {
           totalLocations,
           sosCount,
           insideCount,
-          outsideCount
-        }
-      }
+          outsideCount,
+        },
+      },
     })
-
   } catch (error) {
     console.error('Error fetching device:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }
 
@@ -90,27 +90,21 @@ export async function DELETE(
     const { id } = await params
 
     const device = await prisma.device.findUnique({
-      where: { deviceId: id }
+      where: { deviceId: id },
     })
 
     if (!device) {
-      return NextResponse.json(
-        { error: 'Perangkat tidak ditemukan' },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: 'Perangkat tidak ditemukan' }, { status: 404 })
     }
 
     await prisma.device.delete({
-      where: { deviceId: id }
+      where: { deviceId: id },
     })
 
     return NextResponse.json({ message: 'Perangkat berhasil dihapus' })
   } catch (error) {
     console.error('Error deleting device:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }
 
@@ -121,20 +115,25 @@ export async function PUT(
   try {
     const { id } = await params
     const body = await request.json()
-    const { deviceName, deviceToken } = body
+    const {
+      deviceName,
+      deviceToken,
+      elderlyName,
+      elderlyAge,
+      elderlyRoom,
+      elderlyGender,
+      elderlyNotes,
+    } = body
 
     const existing = await prisma.device.findUnique({
-      where: { deviceId: id }
+      where: { deviceId: id },
     })
 
     if (!existing) {
-      return NextResponse.json(
-        { error: 'Perangkat tidak ditemukan' },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: 'Perangkat tidak ditemukan' }, { status: 404 })
     }
 
-    const dataToUpdate: { deviceName?: string; tokenHash?: string } = {}
+    const dataToUpdate: any = {}
 
     if (deviceName !== undefined) {
       if (typeof deviceName !== 'string' || deviceName.trim().length === 0) {
@@ -156,11 +155,28 @@ export async function PUT(
       dataToUpdate.tokenHash = await hashToken(deviceToken.trim())
     }
 
+    if (elderlyName !== undefined) {
+      dataToUpdate.elderlyName = elderlyName ? String(elderlyName).trim() : null
+    }
+
+    if (elderlyAge !== undefined) {
+      dataToUpdate.elderlyAge = elderlyAge ? parseInt(String(elderlyAge), 10) || null : null
+    }
+
+    if (elderlyRoom !== undefined) {
+      dataToUpdate.elderlyRoom = elderlyRoom ? String(elderlyRoom).trim() : null
+    }
+
+    if (elderlyGender !== undefined) {
+      dataToUpdate.elderlyGender = elderlyGender ? String(elderlyGender).trim() : null
+    }
+
+    if (elderlyNotes !== undefined) {
+      dataToUpdate.elderlyNotes = elderlyNotes ? String(elderlyNotes).trim() : null
+    }
+
     if (Object.keys(dataToUpdate).length === 0) {
-      return NextResponse.json(
-        { error: 'Tidak ada data yang diubah' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Tidak ada data yang diubah' }, { status: 400 })
     }
 
     const updated = await prisma.device.update({
@@ -169,21 +185,23 @@ export async function PUT(
       select: {
         deviceId: true,
         deviceName: true,
+        elderlyName: true,
+        elderlyAge: true,
+        elderlyRoom: true,
+        elderlyGender: true,
+        elderlyNotes: true,
         createdAt: true,
-        updatedAt: true
-      }
+        updatedAt: true,
+      },
     })
 
     return NextResponse.json({
       message: 'Data perangkat berhasil diperbarui',
-      data: updated
+      data: updated,
     })
   } catch (error) {
     console.error('Error updating device:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }
 

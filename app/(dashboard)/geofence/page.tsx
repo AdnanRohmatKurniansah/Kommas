@@ -156,7 +156,7 @@ export default function GeofencePage() {
         <div>
           <p className="text-sm font-medium text-blue-900">Konfigurasi Area Aman</p>
           <p className="text-sm text-blue-700 mt-0.5">
-            Geofence yang disimpan di halaman ini langsung tersimpan ke PostgreSQL dan ditampilkan pada Peta Monitoring.
+            Geofence yang disimpan di halaman ini langsung tersimpan dan ditampilkan pada Peta Monitoring.
           </p>
         </div>
       </div>

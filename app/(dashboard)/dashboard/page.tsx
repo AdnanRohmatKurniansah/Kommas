@@ -22,6 +22,8 @@ interface DashboardData {
     device: {
       deviceId: string
       deviceName: string
+      elderlyName?: string | null
+      elderlyRoom?: string | null
     }
   }>
 }
@@ -64,7 +66,9 @@ async function getDashboardData(): Promise<DashboardData | null> {
         device: {
           select: {
             deviceId: true,
-            deviceName: true
+            deviceName: true,
+            elderlyName: true,
+            elderlyRoom: true,
           }
         }
       },

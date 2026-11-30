@@ -176,7 +176,9 @@ export async function GET(request: Request) {
         device: {
           select: {
             deviceId: true,
-            deviceName: true
+            deviceName: true,
+            elderlyName: true,
+            elderlyRoom: true,
           }
         }
       },

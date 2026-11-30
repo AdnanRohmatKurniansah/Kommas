@@ -48,10 +48,7 @@ export function Map({ locations, geofencePolygon, center, zoom = 15 }: MapProps)
     if (!isClient || !mapContainerRef.current) return
     if (mapRef.current) return
 
-    const defaultCenter: [number, number] = center || [
-      parseFloat(process.env.NEXT_PUBLIC_MAP_DEFAULT_CENTER_LAT || '-7.828094'),
-      parseFloat(process.env.NEXT_PUBLIC_MAP_DEFAULT_CENTER_LON || '110.391509'),
-    ]
+    const defaultCenter: [number, number] = center || [-7.828094, 110.391509]
 
     const map = L.map(mapContainerRef.current, {
       zoomControl: true,

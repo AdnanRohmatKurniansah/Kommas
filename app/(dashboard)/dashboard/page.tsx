@@ -2,6 +2,7 @@ import { StatCard } from '@/components/dashboard/StatCard'
 import { RecentActivity } from '@/components/dashboard/RecentActivity'
 import { ErrorState } from '@/components/shared/States'
 import { Smartphone, Wifi, Siren, AlertTriangle } from 'lucide-react'
+import { prisma } from '@/lib/prisma'
 
 interface DashboardData {
   summary: {
@@ -27,13 +28,70 @@ interface DashboardData {
 
 async function getDashboardData(): Promise<DashboardData | null> {
   try {
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/dashboard`,
-      { cache: 'no-store' }
-    )
-    if (!res.ok) return null
-    const data = await res.json()
-    return data.data
+    const totalDevices = await prisma.device.count()
+    const devices = await prisma.device.findMany({
+      select: { deviceId: true }
+    })
+
+    let onlineDevices = 0
+    let sosActiveCount = 0
+    let outsideGeofenceCount = 0
+
+    const now = new Date()
+    const onlineThreshold = 5 * 60 * 1000 // 5 minutes
+
+    for (const device of devices) {
+      const latestLocation = await prisma.location.findFirst({
+        where: { deviceId: device.deviceId },
+        orderBy: { recordedAt: 'desc' },
+        select: {
+          recordedAt: true,
+          geofenceStatus: true,
+          sos: true
+        }
+      })
+
+      if (latestLocation) {
+        const timeDiff = now.getTime() - new Date(latestLocation.recordedAt).getTime()
+        if (timeDiff <= onlineThreshold) onlineDevices++
+        if (latestLocation.sos) sosActiveCount++
+        if (latestLocation.geofenceStatus === 'OUTSIDE') outsideGeofenceCount++
+      }
+    }
+
+    const recentLocations = await prisma.location.findMany({
+      include: {
+        device: {
+          select: {
+            deviceId: true,
+            deviceName: true
+          }
+        }
+      },
+      orderBy: {
+        recordedAt: 'desc'
+      },
+      take: 10
+    })
+
+    return {
+      summary: {
+        totalDevices,
+        onlineDevices,
+        sosActiveCount,
+        outsideGeofenceCount
+      },
+      recentLocations: recentLocations.map((loc) => ({
+        id: loc.id,
+        recordUuid: loc.recordUuid,
+        latitude: Number(loc.latitude),
+        longitude: Number(loc.longitude),
+        geofenceStatus: loc.geofenceStatus,
+        sos: loc.sos,
+        recordedAt: loc.recordedAt.toISOString(),
+        device: loc.device
+      }))
+    }
   } catch (error) {
     console.error('Error fetching dashboard data:', error)
     return null

@@ -92,13 +92,51 @@ void GPSHandler::updateHardware() {
     gps.encode(c);
   }
   
-  // Update current data if GPS has valid location
+  // Update current data if GPS has valid location and good accuracy
   if (gps.location.isValid() && gps.location.isUpdated()) {
-    currentData.latitude = gps.location.lat();
-    currentData.longitude = gps.location.lng();
+    uint8_t sats = gps.satellites.isValid() ? gps.satellites.value() : 0;
+    double hdop = gps.hdop.isValid() ? gps.hdop.hdop() : 99.9;
+
+    // Filter out poor 2D/high-HDOP fixes that cause 50-150m drift
+    if (sats < GPS_MIN_SATS || hdop > GPS_MAX_HDOP) {
+      static unsigned long lastFilterPrint = 0;
+      if (millis() - lastFilterPrint >= 5000) {
+        lastFilterPrint = millis();
+        DEBUG_PRINT("[GPS] Low accuracy fix ignored | Sats: ");
+        DEBUG_PRINT(sats);
+        DEBUG_PRINT(" (min ");
+        DEBUG_PRINT(GPS_MIN_SATS);
+        DEBUG_PRINT(") | HDOP: ");
+        DEBUG_PRINT(hdop, 1);
+        DEBUG_PRINT(" (max ");
+        DEBUG_PRINT(GPS_MAX_HDOP, 1);
+        DEBUG_PRINTLN(")");
+      }
+      return;
+    }
+
+    // 5-sample moving average smoothing to reduce jitter
+    static double latBuf[5] = {0};
+    static double lonBuf[5] = {0};
+    static int bufCount = 0;
+    static int bufIdx = 0;
+
+    latBuf[bufIdx] = gps.location.lat();
+    lonBuf[bufIdx] = gps.location.lng();
+    bufIdx = (bufIdx + 1) % 5;
+    if (bufCount < 5) bufCount++;
+
+    double sumLat = 0, sumLon = 0;
+    for (int i = 0; i < bufCount; i++) {
+      sumLat += latBuf[i];
+      sumLon += lonBuf[i];
+    }
+
+    currentData.latitude = sumLat / bufCount;
+    currentData.longitude = sumLon / bufCount;
     currentData.isValid = true;
-    currentData.satellites = gps.satellites.value();
-    currentData.hdop = gps.hdop.hdop();
+    currentData.satellites = sats;
+    currentData.hdop = hdop;
     
     // Get timestamp from GPS if available
     if (gps.date.isValid() && gps.time.isValid()) {
@@ -119,7 +157,16 @@ void GPSHandler::updateHardware() {
     DEBUG_PRINTLN(currentData.hdop, 1);
   } else if (gps.charsProcessed() < 10) {
     // No GPS data received
-    DEBUG_PRINTLN("[GPS] No data from GPS module");
+    DEBUG_PRINTLN("[GPS] No data from GPS module (check TX/RX & VCC/GND)");
+  } else {
+    static unsigned long lastWaitPrint = 0;
+    if (millis() - lastWaitPrint >= 5000) {
+      lastWaitPrint = millis();
+      DEBUG_PRINT("[GPS] Searching satellites... Chars: ");
+      DEBUG_PRINT(gps.charsProcessed());
+      DEBUG_PRINT(" | Sats: ");
+      DEBUG_PRINTLN(gps.satellites.value());
+    }
   }
 }
 #endif
@@ -141,13 +188,26 @@ uint32_t GPSHandler::getCurrentTimestamp() {
 
 String GPSHandler::getFormattedTime() {
   // Format: YYYY-MM-DDTHH:MM:SSZ
-  // This is a simplified version for demonstration
+  #ifdef HARDWARE_MODE
+    if (gps.date.isValid() && gps.time.isValid() && gps.date.year() >= 2024) {
+      char buffer[25];
+      sprintf(buffer, "%04d-%02d-%02dT%02d:%02d:%02dZ",
+              gps.date.year(),
+              gps.date.month(),
+              gps.date.day(),
+              gps.time.hour(),
+              gps.time.minute(),
+              gps.time.second());
+      return String(buffer);
+    }
+  #endif
+
   uint32_t ts = currentData.timestamp;
   
-  // Calculate date/time components (simplified)
+  // Fallback timestamp components
   int year = 2026;
-  int month = 11;
-  int day = 29;
+  int month = 12;
+  int day = 2;
   int hour = (ts / 3600) % 24;
   int minute = (ts / 60) % 60;
   int second = ts % 60;

@@ -2,7 +2,7 @@
  * GPS Tracker IoT - Main Firmware
  * 
  * ESP32-based GPS tracker with geofencing, SOS, and offline queue
- * Supports both simulation (Wokwi) and hardware modes
+ * Supports both simulati on (Wokwi) and hardware modes
  */
 
 #include "config.h"
@@ -16,11 +16,11 @@
 GPSHandler gpsHandler;
 Geofence geofence;
 
-#ifdef SIMULATION_MODE
+#ifdef USE_WIFI_TRANSPORT
   WiFiTransport* transport;
 #endif
 
-#ifdef HARDWARE_MODE
+#ifdef USE_SIM800L_TRANSPORT
   SIM800LTransport* transport;
 #endif
 
@@ -80,11 +80,11 @@ void setup() {
   
   // Initialize transport
   DEBUG_PRINTLN("[INIT] Transport...");
-  #ifdef SIMULATION_MODE
+  #ifdef USE_WIFI_TRANSPORT
     transport = new WiFiTransport();
   #endif
   
-  #ifdef HARDWARE_MODE
+  #ifdef USE_SIM800L_TRANSPORT
     transport = new SIM800LTransport();
   #endif
   

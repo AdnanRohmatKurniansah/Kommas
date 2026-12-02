@@ -14,9 +14,13 @@
 // ============================================================
 // MODE SELECTION
 // ============================================================
-// Uncomment one mode only:
+// Uncomment one GPS mode only:
 // #define SIMULATION_MODE
 #define HARDWARE_MODE
+
+// Uncomment one network transport only:
+#define USE_WIFI_TRANSPORT
+// #define USE_SIM800L_TRANSPORT
 
 // ============================================================
 // GPIO PIN CONFIGURATION
@@ -29,23 +33,34 @@
 #define MODEM_RX_PIN 26
 #define MODEM_TX_PIN 27
 
-// Buzzer (Active Buzzer)
-#define BUZZER_PIN 25
+// Buzzer (pin D18 / GPIO 18)
+#define BUZZER_PIN 18
+// Set false untuk Active Buzzer (pakai digitalWrite HIGH/LOW), true untuk Passive Buzzer (pakai tone)
+#define PASSIVE_BUZZER false
 
-// LED Indicator
-#define LED_PIN 2
+// LED Indicator (pin D4 / GPIO 4)
+#define LED_PIN 4
 
-// SOS Button (INPUT_PULLUP, active LOW)
-#define SOS_BUTTON_PIN 4
+// SOS Button (INPUT_PULLUP, active LOW di D19 / GPIO 19 — D2 tidak bisa dipakai karena LED internal menarik ke LOW)
+#define SOS_BUTTON_PIN 19
+
+// GPS Accuracy Filter (mencegah koordinat meleset 50-100m)
+#define GPS_MIN_SATS 4
+#define GPS_MAX_HDOP 4.0
 
 // ============================================================
 // TIMING CONFIGURATION
 // ============================================================
 #define GPS_READ_INTERVAL 1000        // 1 second
 #define LOCATION_RECORD_INTERVAL 5000 // 5 seconds
-#define SEND_INTERVAL 30000           // 30 seconds
-#define BUZZER_PATTERN_ON 400         // 400ms ON
-#define BUZZER_PATTERN_OFF 400        // 400ms OFF
+#define SEND_INTERVAL_INSIDE 120000   // 2 menit saat aman di dalam area (hemat data & tetap online)
+#define SEND_INTERVAL_OUTSIDE 10000   // 10 detik saat keluar area / SOS (pelacakan rapat)
+#define SEND_INTERVAL_UNKNOWN 30000   // 30 detik saat mencari sinyal GPS
+#define SEND_INTERVAL SEND_INTERVAL_UNKNOWN // Fallback compatibility
+#define BUZZER_PATTERN_ON 400         // 400ms ON (Geofence OUTSIDE)
+#define BUZZER_PATTERN_OFF 400        // 400ms OFF (Geofence OUTSIDE)
+#define BUZZER_SOS_ON 150             // 150ms ON (SOS cepat)
+#define BUZZER_SOS_OFF 150            // 150ms OFF (SOS cepat)
 #define RETRY_INTERVAL 10000          // 10 seconds retry
 #define SOS_DEBOUNCE_MS 200           // 200ms debounce
 
@@ -58,21 +73,19 @@
 // ============================================================
 // API CONFIGURATION
 // ============================================================
-#ifdef SIMULATION_MODE
-  // For Wokwi simulation - use public endpoint or ngrok
-  // Update this with your actual API endpoint
-  #define API_ENDPOINT "http://your-api-endpoint.com/api/locations"
+#define API_ENDPOINT "https://kommas-app.vercel.app/api/locations"
+
+#ifdef USE_WIFI_TRANSPORT
   #define USE_WIFI true
-  
-  // WiFi credentials for simulation
-  #define WIFI_SSID "Wokwi-GUEST"
-  #define WIFI_PASSWORD ""
+
+  // Untuk Wokwi gunakan "Wokwi-GUEST" dan password ""
+  // Untuk Hardware asli, ganti dengan nama & password WiFi / Hotspot HP Anda
+  #define WIFI_SSID "Tsubaki"
+  #define WIFI_PASSWORD "12345678"
 #else
-  // For hardware mode - SIM800L GPRS
-  #define API_ENDPOINT "http://your-api-endpoint.com/api/locations"
   #define USE_WIFI false
-  
-  // APN Configuration for Indosat
+
+  // APN Configuration for SIM800L GPRS (Indosat: "indosatgprs", Telkomsel/XL: "internet")
   #define APN_NAME "indosatgprs"
   #define APN_USER ""
   #define APN_PASS ""
@@ -135,11 +148,11 @@ const GeoPoint geofencePolygon[GEOFENCE_POINTS] = {
 #define DEBUG_ENABLED true
 
 #if DEBUG_ENABLED
-  #define DEBUG_PRINT(x) Serial.print(x)
-  #define DEBUG_PRINTLN(x) Serial.println(x)
+  #define DEBUG_PRINT(...) Serial.print(__VA_ARGS__)
+  #define DEBUG_PRINTLN(...) Serial.println(__VA_ARGS__)
 #else
-  #define DEBUG_PRINT(x)
-  #define DEBUG_PRINTLN(x)
+  #define DEBUG_PRINT(...)
+  #define DEBUG_PRINTLN(...)
 #endif
 
 // ============================================================

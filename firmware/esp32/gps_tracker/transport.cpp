@@ -5,9 +5,9 @@
 #include "transport.h"
 
 // ============================================================
-// WiFi Transport Implementation (Simulation Mode)
+// WiFi Transport Implementation
 // ============================================================
-#ifdef SIMULATION_MODE
+#ifdef USE_WIFI_TRANSPORT
 
 WiFiTransport::WiFiTransport() 
   : status(DISCONNECTED), retryCount(0) {}
@@ -26,10 +26,21 @@ bool WiFiTransport::connectWiFi() {
   DEBUG_PRINT("[WiFi] Connecting to: ");
   DEBUG_PRINTLN(WIFI_SSID);
   
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  WiFi.disconnect(true);
+  delay(100);
+  WiFi.mode(WIFI_STA);
+  WiFi.setSleep(false);
+  WiFi.setMinSecurity(WIFI_AUTH_WPA_PSK);
+
+  #ifdef SIMULATION_MODE
+    // Wokwi-GUEST menggunakan channel 6 agar koneksi langsung cepat
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD, 6);
+  #else
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  #endif
   
   int attempts = 0;
-  while (WiFi.status() != WL_CONNECTED && attempts < 20) {
+  while (WiFi.status() != WL_CONNECTED && attempts < 40) {
     delay(500);
     DEBUG_PRINT(".");
     attempts++;
@@ -43,7 +54,9 @@ bool WiFiTransport::connectWiFi() {
     return true;
   } else {
     status = FAILED;
-    DEBUG_PRINTLN("[WiFi] Connection failed");
+    DEBUG_PRINT("[WiFi] Connection failed (status code: ");
+    DEBUG_PRINT(WiFi.status());
+    DEBUG_PRINTLN(")");
     return false;
   }
 }
@@ -77,7 +90,13 @@ bool WiFiTransport::sendHTTPPost(const String& url, const String& payload) {
   DEBUG_PRINT("[HTTP] Payload: ");
   DEBUG_PRINTLN(payload);
   
-  http.begin(url);
+  WiFiClientSecure secureClient;
+  if (url.startsWith("https://")) {
+    secureClient.setInsecure();
+    http.begin(secureClient, url);
+  } else {
+    http.begin(url);
+  }
   http.addHeader("Content-Type", "application/json");
   
   int httpResponseCode = http.POST(payload);
@@ -117,12 +136,12 @@ String WiFiTransport::getConnectionStatus() {
   }
 }
 
-#endif // SIMULATION_MODE
+#endif // USE_WIFI_TRANSPORT
 
 // ============================================================
-// SIM800L Transport Implementation (Hardware Mode)
+// SIM800L Transport Implementation
 // ============================================================
-#ifdef HARDWARE_MODE
+#ifdef USE_SIM800L_TRANSPORT
 
 SIM800LTransport::SIM800LTransport() 
   : modemSerial(2), status(DISCONNECTED), retryCount(0) {}
@@ -341,4 +360,4 @@ String SIM800LTransport::getConnectionStatus() {
   }
 }
 
-#endif // HARDWARE_MODE
+#endif // USE_SIM800L_TRANSPORT

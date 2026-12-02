@@ -10,12 +10,13 @@
 #include <Arduino.h>
 #include "config.h"
 
-#ifdef SIMULATION_MODE
+#ifdef USE_WIFI_TRANSPORT
   #include <WiFi.h>
+  #include <WiFiClientSecure.h>
   #include <HTTPClient.h>
 #endif
 
-#ifdef HARDWARE_MODE
+#ifdef USE_SIM800L_TRANSPORT
   // SIM800L communication will be via AT commands
 #endif
 
@@ -27,8 +28,8 @@ public:
   virtual String getConnectionStatus() = 0;
 };
 
-// WiFi Transport (Simulation Mode)
-#ifdef SIMULATION_MODE
+// WiFi Transport
+#ifdef USE_WIFI_TRANSPORT
 class WiFiTransport : public Transport {
 private:
   ConnectionStatus status;
@@ -48,8 +49,8 @@ private:
 };
 #endif
 
-// SIM800L Transport (Hardware Mode)
-#ifdef HARDWARE_MODE
+// SIM800L Transport
+#ifdef USE_SIM800L_TRANSPORT
 class SIM800LTransport : public Transport {
 private:
   HardwareSerial modemSerial;

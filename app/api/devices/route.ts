@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { hashToken } from '@/lib/auth'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET() {
   try {
     // Get all devices
@@ -24,13 +26,14 @@ export async function GET() {
       devices.map(async (device) => {
         const latestLocation = await prisma.location.findFirst({
           where: { deviceId: device.deviceId },
-          orderBy: { recordedAt: 'desc' },
+          orderBy: [{ receivedAt: 'desc' }, { id: 'desc' }],
           select: {
             latitude: true,
             longitude: true,
             geofenceStatus: true,
             sos: true,
             recordedAt: true,
+            receivedAt: true,
           },
         })
 
@@ -40,7 +43,7 @@ export async function GET() {
 
         // Check if device is online (last update within 5 minutes)
         const isOnline = latestLocation
-          ? new Date().getTime() - new Date(latestLocation.recordedAt).getTime() <= 5 * 60 * 1000
+          ? new Date().getTime() - new Date(latestLocation.receivedAt).getTime() <= 5 * 60 * 1000
           : false
 
         return {

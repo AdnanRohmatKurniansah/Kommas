@@ -45,16 +45,17 @@ async function getDashboardData(): Promise<DashboardData | null> {
     for (const device of devices) {
       const latestLocation = await prisma.location.findFirst({
         where: { deviceId: device.deviceId },
-        orderBy: { recordedAt: 'desc' },
+        orderBy: [{ receivedAt: 'desc' }, { id: 'desc' }],
         select: {
           recordedAt: true,
+          receivedAt: true,
           geofenceStatus: true,
           sos: true
         }
       })
 
       if (latestLocation) {
-        const timeDiff = now.getTime() - new Date(latestLocation.recordedAt).getTime()
+        const timeDiff = now.getTime() - new Date(latestLocation.receivedAt).getTime()
         if (timeDiff <= onlineThreshold) onlineDevices++
         if (latestLocation.sos) sosActiveCount++
         if (latestLocation.geofenceStatus === 'OUTSIDE') outsideGeofenceCount++
@@ -72,9 +73,10 @@ async function getDashboardData(): Promise<DashboardData | null> {
           }
         }
       },
-      orderBy: {
-        recordedAt: 'desc'
-      },
+      orderBy: [
+        { receivedAt: 'desc' },
+        { id: 'desc' }
+      ],
       take: 10
     })
 

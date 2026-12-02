@@ -87,10 +87,10 @@ export default function MapPage() {
       setError(null)
       if (manual) setRefreshing(true)
 
-      // Parallel fetch locations and geofence
+      // Parallel fetch locations and geofence (no-store to guarantee live coordinates)
       const [locRes, geoRes] = await Promise.all([
-        fetch('/api/locations/latest'),
-        fetch('/api/geofences').catch(() => null),
+        fetch('/api/locations/latest', { cache: 'no-store' }),
+        fetch('/api/geofences', { cache: 'no-store' }).catch(() => null),
       ])
 
       if (locRes.ok) {
@@ -121,7 +121,7 @@ export default function MapPage() {
 
   useEffect(() => {
     fetchData()
-    const interval = setInterval(() => fetchData(), 15000)
+    const interval = setInterval(() => fetchData(), 10000)
     return () => clearInterval(interval)
   }, [])
 

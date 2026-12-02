@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
@@ -24,9 +26,10 @@ export async function GET(request: Request) {
             select: deviceSelect,
           },
         },
-        orderBy: {
-          recordedAt: 'desc',
-        },
+        orderBy: [
+          { receivedAt: 'desc' },
+          { id: 'desc' },
+        ],
       })
 
       if (!location) {
@@ -54,7 +57,7 @@ export async function GET(request: Request) {
       devices.map(async (device) => {
         const location = await prisma.location.findFirst({
           where: { deviceId: device.deviceId },
-          orderBy: { recordedAt: 'desc' },
+          orderBy: [{ receivedAt: 'desc' }, { id: 'desc' }],
         })
         return location
           ? {

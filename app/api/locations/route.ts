@@ -4,6 +4,8 @@ import { verifyDeviceToken } from '@/lib/auth'
 import { locationSchema } from '@/lib/validations/location'
 import { isPointInPolygon } from '@/lib/utils'
 
+export const dynamic = 'force-dynamic'
+
 export async function POST(request: Request) {
   try {
     // Parse request body
@@ -92,6 +94,13 @@ export async function POST(request: Request) {
 
     const sos = Boolean(body.sos)
 
+    // Normalize recordedAt: if missing, invalid, or stale (> 1 hour off server time due to missing RTC), use server time
+    const now = new Date()
+    const isStaleOrInvalid =
+      isNaN(recordedAt.getTime()) ||
+      Math.abs(now.getTime() - recordedAt.getTime()) > 60 * 60 * 1000
+    const normalizedRecordedAt = isStaleOrInvalid ? now : recordedAt
+
     // Insert location record
     const location = await prisma.location.create({
       data: {
@@ -101,7 +110,7 @@ export async function POST(request: Request) {
         longitude,
         geofenceStatus,
         sos,
-        recordedAt: isNaN(recordedAt.getTime()) ? new Date() : recordedAt,
+        recordedAt: normalizedRecordedAt,
       },
       include: {
         device: {
@@ -182,9 +191,10 @@ export async function GET(request: Request) {
           }
         }
       },
-      orderBy: {
-        recordedAt: 'desc'
-      },
+      orderBy: [
+        { receivedAt: 'desc' },
+        { id: 'desc' }
+      ],
       skip: (page - 1) * limit,
       take: limit
     })

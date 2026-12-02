@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET() {
   try {
     // Get total devices
@@ -21,16 +23,17 @@ export async function GET() {
     for (const device of devices) {
       const latestLocation = await prisma.location.findFirst({
         where: { deviceId: device.deviceId },
-        orderBy: { recordedAt: 'desc' },
+        orderBy: [{ receivedAt: 'desc' }, { id: 'desc' }],
         select: {
           recordedAt: true,
+          receivedAt: true,
           geofenceStatus: true,
           sos: true
         }
       })
 
       if (latestLocation) {
-        const timeDiff = now.getTime() - new Date(latestLocation.recordedAt).getTime()
+        const timeDiff = now.getTime() - new Date(latestLocation.receivedAt).getTime()
         
         if (timeDiff <= onlineThreshold) {
           onlineDevices++
@@ -58,9 +61,10 @@ export async function GET() {
           }
         }
       },
-      orderBy: {
-        recordedAt: 'desc'
-      },
+      orderBy: [
+        { receivedAt: 'desc' },
+        { id: 'desc' }
+      ],
       take: 10
     })
 

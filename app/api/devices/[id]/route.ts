@@ -54,9 +54,9 @@ export async function GET(
       where: { deviceId: id, geofenceStatus: 'OUTSIDE' },
     })
 
-    // Check if online
+    // Check if online (last update within 2 minutes)
     const isOnline = latestLocation
-      ? new Date().getTime() - new Date(latestLocation.receivedAt).getTime() <= 5 * 60 * 1000
+      ? new Date().getTime() - new Date(latestLocation.receivedAt).getTime() <= 2 * 60 * 1000
       : false
 
     return NextResponse.json({

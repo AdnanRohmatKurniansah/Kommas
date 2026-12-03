@@ -41,9 +41,9 @@ export async function GET() {
           where: { deviceId: device.deviceId },
         })
 
-        // Check if device is online (last update within 5 minutes)
+        // Check if device is online (last update within 2 minutes)
         const isOnline = latestLocation
-          ? new Date().getTime() - new Date(latestLocation.receivedAt).getTime() <= 5 * 60 * 1000
+          ? new Date().getTime() - new Date(latestLocation.receivedAt).getTime() <= 2 * 60 * 1000
           : false
 
         return {

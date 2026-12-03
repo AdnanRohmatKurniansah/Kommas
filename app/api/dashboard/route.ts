@@ -18,7 +18,7 @@ export async function GET() {
     let outsideGeofenceCount = 0
 
     const now = new Date()
-    const onlineThreshold = 5 * 60 * 1000 // 5 minutes
+    const onlineThreshold = 2 * 60 * 1000 // 2 minutes
 
     for (const device of devices) {
       const latestLocation = await prisma.location.findFirst({

@@ -52,10 +52,9 @@ export async function POST(request: Request) {
 
     if (isActive) {
       await prisma.geofence.updateMany({
-        where: {
-          deviceId: deviceId || null,
-          isActive: true,
-        },
+        where: deviceId
+          ? { deviceId, isActive: true }
+          : { isActive: true },
         data: { isActive: false },
       })
     }

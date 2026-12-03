@@ -74,6 +74,8 @@
 // API CONFIGURATION
 // ============================================================
 #define API_ENDPOINT "https://kommas-app.vercel.app/api/locations"
+#define GEOFENCE_API_ENDPOINT "https://kommas-app.vercel.app/api/geofences"
+#define GEOFENCE_SYNC_INTERVAL 60000  // Sync geofence polygon from web every 60 seconds
 
 #ifdef USE_WIFI_TRANSPORT
   #define USE_WIFI true
@@ -94,8 +96,9 @@
 // ============================================================
 // GEOFENCE CONFIGURATION
 // ============================================================
-// Polygon geofence - RPSLU Budhi Dharma (Yogyakarta)
+// Polygon geofence - RPSLU Budhi Dharma (Yogyakarta) [default fallback]
 #define GEOFENCE_POINTS 5
+#define MAX_GEOFENCE_POINTS 20
 
 struct GeoPoint {
   double lat;

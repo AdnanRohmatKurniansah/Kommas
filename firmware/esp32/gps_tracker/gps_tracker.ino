@@ -33,6 +33,7 @@ unsigned long lastSosDebounce = 0;
 
 unsigned long lastLocationRecord = 0;
 unsigned long lastSendTime = 0;
+unsigned long lastGeofenceSync = 0;
 unsigned long lastBuzzerToggle = 0;
 bool buzzerState = false;
 
@@ -47,6 +48,7 @@ void updateBuzzer();
 void updateLED();
 String buildJSONPayload(GPSData gpsData, GeofenceStatus status, bool sos);
 void sendLocationData();
+void syncGeofenceFromServer();
 
 // ============================================================
 // SETUP
@@ -90,6 +92,7 @@ void setup() {
   
   if (transport->begin()) {
     DEBUG_PRINTLN("[INIT] Transport initialized successfully");
+    syncGeofenceFromServer();
   } else {
     DEBUG_PRINTLN("[INIT] Transport initialization failed - will retry");
   }
@@ -115,6 +118,12 @@ void loop() {
   
   // 1. Update GPS data
   gpsHandler.update();
+
+  // 1b. Periodically sync active geofence polygon from web server
+  if (now - lastGeofenceSync >= GEOFENCE_SYNC_INTERVAL) {
+    lastGeofenceSync = now;
+    syncGeofenceFromServer();
+  }
   
   // 2. Check SOS button
   updateSOS();
@@ -340,4 +349,17 @@ void sendLocationData() {
   }
   
   digitalWrite(LED_PIN, LOW);
+}
+
+// ============================================================
+// SYNC GEOFENCE POLYGON FROM WEB SERVER
+// ============================================================
+void syncGeofenceFromServer() {
+  #ifdef USE_WIFI_TRANSPORT
+    GeoPoint points[MAX_GEOFENCE_POINTS];
+    int count = 0;
+    if (transport->fetchActiveGeofence(points, count, MAX_GEOFENCE_POINTS)) {
+      geofence.updatePolygon(points, count);
+    }
+  #endif
 }

@@ -9,20 +9,54 @@
 Geofence::Geofence() {
   currentStatus = UNKNOWN;
   consecutiveReadings = 0;
+  activePointCount = 0;
 }
 
 void Geofence::begin() {
+  activePointCount = min((int)GEOFENCE_POINTS, (int)MAX_GEOFENCE_POINTS);
+  for (int i = 0; i < activePointCount; i++) {
+    activePolygon[i] = geofencePolygon[i];
+  }
+
   DEBUG_PRINTLN("[Geofence] Initialized");
   DEBUG_PRINT("[Geofence] Polygon points: ");
-  DEBUG_PRINTLN(GEOFENCE_POINTS);
+  DEBUG_PRINTLN(activePointCount);
+}
+
+void Geofence::updatePolygon(const GeoPoint points[], int count) {
+  if (count < 3) return;
+  int copyCount = min(count, (int)MAX_GEOFENCE_POINTS);
+
+  // Check if polygon actually changed
+  bool changed = (copyCount != activePointCount);
+  if (!changed) {
+    for (int i = 0; i < copyCount; i++) {
+      if (fabs(activePolygon[i].lat - points[i].lat) > 0.000001 ||
+          fabs(activePolygon[i].lon - points[i].lon) > 0.000001) {
+        changed = true;
+        break;
+      }
+    }
+  }
+
+  if (!changed) return;
+
+  for (int i = 0; i < copyCount; i++) {
+    activePolygon[i] = points[i];
+  }
+  activePointCount = copyCount;
+  consecutiveReadings = 0;
+
+  DEBUG_PRINT("[Geofence] Updated polygon from server! Points: ");
+  DEBUG_PRINTLN(activePointCount);
 }
 
 GeofenceStatus Geofence::checkPosition(double lat, double lon) {
-  if (lat == 0.0 && lon == 0.0) {
+  if ((lat == 0.0 && lon == 0.0) || activePointCount < 3) {
     return UNKNOWN;
   }
   
-  bool inside = isPointInPolygon(lat, lon, geofencePolygon, GEOFENCE_POINTS);
+  bool inside = isPointInPolygon(lat, lon, activePolygon, activePointCount);
   GeofenceStatus newStatus = inside ? INSIDE : OUTSIDE;
   
   // Apply hysteresis - require consecutive readings to change status
@@ -57,15 +91,6 @@ String Geofence::getStatusString() {
 }
 
 bool Geofence::isPointInPolygon(double lat, double lon, const GeoPoint polygon[], int numPoints) {
-  /*
-   * Ray Casting Algorithm
-   * 
-   * Cast a ray from the point to infinity (horizontally to the right)
-   * Count how many times the ray crosses the polygon boundary
-   * If odd number of crossings: point is inside
-   * If even number of crossings: point is outside
-   */
-  
   int crossings = 0;
   
   for (int i = 0; i < numPoints; i++) {
@@ -76,19 +101,13 @@ bool Geofence::isPointInPolygon(double lat, double lon, const GeoPoint polygon[]
     double lat2 = polygon[j].lat;
     double lon2 = polygon[j].lon;
     
-    // Check if ray crosses this edge
-    // Edge must cross the horizontal line at lat
     if ((lat1 > lat) != (lat2 > lat)) {
-      // Calculate longitude of intersection
       double lonIntersection = (lon2 - lon1) * (lat - lat1) / (lat2 - lat1) + lon1;
-      
-      // Ray goes to the right, so only count if intersection is to the right of point
       if (lon < lonIntersection) {
         crossings++;
       }
     }
   }
   
-  // Odd number of crossings means inside
   return (crossings % 2) == 1;
 }

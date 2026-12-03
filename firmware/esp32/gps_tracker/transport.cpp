@@ -126,6 +126,78 @@ bool WiFiTransport::sendHTTPPost(const String& url, const String& payload) {
   return false;
 }
 
+bool WiFiTransport::fetchActiveGeofence(GeoPoint outPoints[], int& outCount, int maxPoints) {
+  outCount = 0;
+  if (!isConnected()) {
+    return false;
+  }
+
+  HTTPClient http;
+  WiFiClientSecure secureClient;
+  String url = String(GEOFENCE_API_ENDPOINT);
+
+  if (url.startsWith("https://")) {
+    secureClient.setInsecure();
+    http.begin(secureClient, url);
+  } else {
+    http.begin(url);
+  }
+
+  int httpCode = http.GET();
+  if (httpCode != 200) {
+    DEBUG_PRINT("[GeofenceSync] HTTP GET failed: ");
+    DEBUG_PRINTLN(httpCode);
+    http.end();
+    return false;
+  }
+
+  String body = http.getString();
+  http.end();
+
+  // Locate the first active polygon array: "polygon":[...]
+  int polyKeyIdx = body.indexOf("\"polygon\":[");
+  if (polyKeyIdx < 0) return false;
+  int arrStart = body.indexOf('[', polyKeyIdx);
+  int arrEnd = body.indexOf(']', arrStart);
+  if (arrStart < 0 || arrEnd < 0) return false;
+
+  String polyStr = body.substring(arrStart, arrEnd + 1);
+  int pos = 0;
+
+  while (outCount < maxPoints) {
+    int latIdx = polyStr.indexOf("\"lat\":", pos);
+    if (latIdx < 0) break;
+    int lonIdx = polyStr.indexOf("\"lon\":", latIdx);
+    if (lonIdx < 0) break;
+
+    int latValStart = latIdx + 6;
+    int latValEnd = polyStr.indexOf(',', latValStart);
+    if (latValEnd < 0) latValEnd = polyStr.indexOf('}', latValStart);
+    if (latValEnd < 0) break;
+
+    int lonValStart = lonIdx + 6;
+    int lonValEnd = polyStr.indexOf('}', lonValStart);
+    int lonComma = polyStr.indexOf(',', lonValStart);
+    if (lonComma >= 0 && lonComma < lonValEnd) {
+      lonValEnd = lonComma;
+    }
+    if (lonValEnd < 0) break;
+
+    double latVal = polyStr.substring(latValStart, latValEnd).toDouble();
+    double lonVal = polyStr.substring(lonValStart, lonValEnd).toDouble();
+
+    if (latVal != 0.0 || lonVal != 0.0) {
+      outPoints[outCount].lat = latVal;
+      outPoints[outCount].lon = lonVal;
+      outCount++;
+    }
+
+    pos = lonValEnd + 1;
+  }
+
+  return outCount >= 3;
+}
+
 String WiFiTransport::getConnectionStatus() {
   switch (status) {
     case CONNECTED: return "Connected";

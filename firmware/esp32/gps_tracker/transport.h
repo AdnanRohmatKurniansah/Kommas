@@ -41,6 +41,7 @@ public:
   bool begin() override;
   bool isConnected() override;
   bool sendData(const String& jsonPayload) override;
+  bool fetchActiveGeofence(GeoPoint outPoints[], int& outCount, int maxPoints);
   String getConnectionStatus() override;
   
 private:
@@ -63,6 +64,7 @@ public:
   bool begin() override;
   bool isConnected() override;
   bool sendData(const String& jsonPayload) override;
+  bool fetchActiveGeofence(GeoPoint outPoints[], int& outCount, int maxPoints);
   String getConnectionStatus() override;
   
 private:

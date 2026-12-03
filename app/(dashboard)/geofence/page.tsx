@@ -52,6 +52,7 @@ export default function GeofencePage() {
   const [saved, setSaved] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [focusPoint, setFocusPoint] = useState<GeofencePoint | null>(null)
+  const [fitTrigger, setFitTrigger] = useState(0)
   const [locatingDevice, setLocatingDevice] = useState(false)
 
   useEffect(() => {
@@ -66,6 +67,7 @@ export default function GeofencePage() {
             setGeofenceName(active.name)
             if (active.polygon && Array.isArray(active.polygon)) {
               setPolygonJson(JSON.stringify(active.polygon, null, 2))
+              setFitTrigger((n) => n + 1)
             }
           }
         }
@@ -154,7 +156,7 @@ export default function GeofencePage() {
         { lat: Number((lat - offset).toFixed(6)), lon: Number((lon - offset).toFixed(6)) },
       ]
       handleMapPointsChange(box)
-      setFocusPoint({ lat, lon })
+      setFitTrigger((n) => n + 1)
     } catch (err) {
       console.error('Error fetching device location:', err)
     } finally {
@@ -207,7 +209,7 @@ export default function GeofencePage() {
     setSaved(false)
     setSaveError('')
     setErrorMessage('')
-    setFocusPoint(DEFAULT_POINTS[0])
+    setFitTrigger((n) => n + 1)
   }
 
   let parsedPoints: GeofencePoint[] = []
@@ -284,6 +286,7 @@ export default function GeofencePage() {
             points={parsedPoints}
             onChange={handleMapPointsChange}
             focusPoint={focusPoint}
+            fitTrigger={fitTrigger}
           />
         </CardContent>
       </Card>

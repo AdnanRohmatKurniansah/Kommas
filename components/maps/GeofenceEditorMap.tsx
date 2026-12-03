@@ -13,12 +13,14 @@ interface GeofenceEditorMapProps {
   points: GeofencePoint[]
   onChange: (points: GeofencePoint[]) => void
   focusPoint?: GeofencePoint | null
+  fitTrigger?: number
 }
 
 export function GeofenceEditorMap({
   points,
   onChange,
   focusPoint,
+  fitTrigger = 0,
 }: GeofenceEditorMapProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
@@ -86,6 +88,26 @@ export function GeofenceEditorMap({
       })
     }
   }, [focusPoint])
+
+  // Auto-zoom to active polygon when fitTrigger increments (e.g., after DB load/reset)
+  useEffect(() => {
+    if (!mapRef.current || fitTrigger === 0) return
+    const currentPoints = pointsRef.current
+    if (!currentPoints || currentPoints.length === 0) return
+    const coords: [number, number][] = currentPoints.map((p) => [
+      Number(p.lat),
+      Number(p.lon),
+    ])
+    if (coords.length >= 2) {
+      mapRef.current.fitBounds(L.latLngBounds(coords), {
+        padding: [50, 50],
+        maxZoom: 18,
+        animate: true,
+      })
+    } else if (coords.length === 1) {
+      mapRef.current.setView(coords[0], 18, { animate: true })
+    }
+  }, [fitTrigger])
 
   // Render polygon + draggable vertex markers whenever points change
   useEffect(() => {

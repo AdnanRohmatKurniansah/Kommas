@@ -5,8 +5,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "GPS Tracker IoT - Monitoring System",
-  description: "Real-time GPS tracking and geofencing monitoring system",
+  title: "Pelacak GPS IoT - Sistem Pemantauan",
+  description: "Sistem pemantauan dan pelacakan lokasi GPS real-time dengan geofencing",
 };
 
 export default function RootLayout({

@@ -1,4 +1,4 @@
-# GPS Tracker IoT — Sistem Monitoring Real-Time
+# Pelacak GPS IoT — Sistem Monitoring Real-Time
 
 > Sistem pelacakan GPS berbasis ESP32, GPS NEO-6M, dan SIM800L dengan antarmuka web monitoring lengkap.
 
@@ -12,7 +12,7 @@
 
 ## 📋 Overview
 
-GPS Tracker IoT memungkinkan monitoring lokasi perangkat secara real-time dengan fitur geofencing, alarm buzzer, dan tombol SOS. Data dari perangkat dikirim via HTTP ke backend Next.js, lalu divisualisasikan di web dashboard.
+Pelacak GPS IoT memungkinkan pemantauan lokasi perangkat secara real-time dengan fitur geofencing, alarm buzzer, dan tombol SOS. Data dari perangkat dikirim via HTTP ke backend Next.js, lalu divisualisasikan di web dashboard.
 
 Sistem mendukung **dua mode operasi**:
 

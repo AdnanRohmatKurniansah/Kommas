@@ -51,7 +51,7 @@ export default function LoginPage() {
           <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/20 mb-4">
             <Radio className="h-7 w-7" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">GPS Tracker IoT</h1>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Pelacak GPS IoT</h1>
           <p className="text-slate-500 text-sm mt-1">
             Rumah Pelayanan Sosial Lanjut Usia Budhi Dharma
           </p>

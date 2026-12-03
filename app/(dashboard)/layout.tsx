@@ -169,7 +169,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               <Radio className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-sm font-bold text-slate-900 leading-tight">Pelacak GPS</p>
+              <p className="text-sm font-bold text-slate-900 leading-tight">Pemantau Lokasi Lansia</p>
               <p className="text-[11px] text-slate-500 leading-tight">RPSLU Budhi Dharma</p>
             </div>
           </div>
@@ -212,7 +212,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               <Radio className="h-5 w-5 text-white" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-white leading-none">Pelacak GPS</p>
+              <p className="text-sm font-semibold text-white leading-none">Pemantau Lokasi Lansia</p>
               <p className="text-xs text-slate-500 mt-0.5">RPSLU Budhi Dharma</p>
             </div>
           </div>

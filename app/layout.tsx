@@ -5,8 +5,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Pelacak GPS IoT - Sistem Pemantauan",
-  description: "Sistem pemantauan dan pelacakan lokasi GPS real-time dengan geofencing",
+  title: "Pemantau Lokasi Lansia - RPSLU Budhi Dharma",
+  description: "Sistem deteksi dan pemantauan lokasi lansia real-time dengan geofencing",
 };
 
 export default function RootLayout({

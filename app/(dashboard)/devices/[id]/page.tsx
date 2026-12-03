@@ -621,7 +621,7 @@ export default function DeviceDetailPage() {
                       type="text"
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
-                      placeholder="Contoh: Pelacak GPS Lansia - 01"
+                      placeholder="Contoh: Pemantau Lokasi Lansia - 01"
                       className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                       required
                     />

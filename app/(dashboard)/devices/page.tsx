@@ -451,7 +451,7 @@ export default function DevicesPage() {
                     </label>
                     <input
                       type="text"
-                      placeholder="Contoh: Pelacak GPS Kalung 02"
+                      placeholder="Contoh: Pemantau Lokasi Lansia 02"
                       value={newDeviceName}
                       onChange={(e) => setNewDeviceName(e.target.value)}
                       className="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -643,7 +643,7 @@ export default function DevicesPage() {
                       type="text"
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
-                      placeholder="Contoh: Pelacak GPS 01"
+                      placeholder="Contoh: Pemantau Lokasi Lansia 01"
                       className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                       required
                     />

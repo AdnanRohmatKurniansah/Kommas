@@ -72,24 +72,26 @@ export async function POST(request: Request) {
       geofenceStatus = 'UNKNOWN'
     }
 
-    // Auto-detect geofence status if UNKNOWN using active geofence in database
-    if (geofenceStatus === 'UNKNOWN') {
-      try {
-        const activeGeofence = await prisma.geofence.findFirst({
-          where: {
-            isActive: true,
-            OR: [{ deviceId }, { deviceId: null }]
-          },
-          orderBy: { deviceId: 'desc' }
-        })
+    // Always evaluate against the latest active geofence in database so web edits take effect immediately
+    try {
+      const deviceGeofence = await prisma.geofence.findFirst({
+        where: { isActive: true, deviceId },
+        orderBy: { createdAt: 'desc' },
+      })
+      const globalGeofence = deviceGeofence
+        ? null
+        : await prisma.geofence.findFirst({
+            where: { isActive: true, deviceId: null },
+            orderBy: { createdAt: 'desc' },
+          })
+      const activeGeofence = deviceGeofence || globalGeofence
 
-        if (activeGeofence && Array.isArray(activeGeofence.polygon) && activeGeofence.polygon.length >= 3) {
-          const inside = isPointInPolygon(latitude, longitude, activeGeofence.polygon as any)
-          geofenceStatus = inside ? 'INSIDE' : 'OUTSIDE'
-        }
-      } catch (geoErr) {
-        console.warn('Geofence auto-detection failed:', geoErr)
+      if (activeGeofence && Array.isArray(activeGeofence.polygon) && activeGeofence.polygon.length >= 3) {
+        const inside = isPointInPolygon(latitude, longitude, activeGeofence.polygon as any)
+        geofenceStatus = inside ? 'INSIDE' : 'OUTSIDE'
       }
+    } catch (geoErr) {
+      console.warn('Geofence auto-detection failed:', geoErr)
     }
 
     const sos = Boolean(body.sos)

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET() {
   try {
     const geofences = await prisma.geofence.findMany({
@@ -46,6 +48,16 @@ export async function POST(request: Request) {
         { error: 'Polygon must have at least 3 points' },
         { status: 400 }
       )
+    }
+
+    if (isActive) {
+      await prisma.geofence.updateMany({
+        where: {
+          deviceId: deviceId || null,
+          isActive: true,
+        },
+        data: { isActive: false },
+      })
     }
 
     const geofence = await prisma.geofence.create({
